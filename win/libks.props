@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <PropertyGroup Label="UserMacros">
-    <libksDir>libks-$(libksVersion)</libksDir>
+    <libksDir>$(BaseDir)libks-$(libksVersion)_$(libksBuildNumber)</libksDir>
   </PropertyGroup>
 
 
@@ -36,8 +36,8 @@
 
   <Target Name="libksBinariesDownloadTarget" BeforeTargets="Build" DependsOnTargets="7za">  
       <DownloadPackageTask 
-           package="http://files.freeswitch.org/windows/packages/libks/$(libksVersion)_$(libksBuildNumber)/libks-$(libksVersion)_$(libksBuildNumber)-binaries-$(Platform.ToLower())-$(Configuration.ToLower()).zip"
-           expectfileordirectory="$(libksDir)\binaries\$(Platform)\$(Configuration)\ks.dll" 
+           package="https://github.com/freeswitch/windows-deps/releases/download/libks-v$(libksVersion)_$(libksBuildNumber)/libks-$(libksVersion)_$(libksBuildNumber)-binaries-$(Platform.ToLower())-$(Configuration.ToLower()).zip"
+           expectfileordirectory="$(libksDir)\binaries\$(Platform)\$(Configuration)\ks2.dll"
            outputfolder=""
            outputfilename="" 
            extractto="$(BaseDir)"
@@ -45,8 +45,8 @@
   </Target> 
   <Target Name="libksHeadersDownloadTarget" BeforeTargets="Build" DependsOnTargets="7za">  
       <DownloadPackageTask 
-           package="http://files.freeswitch.org/windows/packages/libks/$(libksVersion)_$(libksBuildNumber)/libks-$(libksVersion)_$(libksBuildNumber)-headers.zip"
-           expectfileordirectory="$(libksDir)libks\src\include\libks\ks.h" 
+           package="https://github.com/freeswitch/windows-deps/releases/download/libks-v$(libksVersion)_$(libksBuildNumber)/libks-$(libksVersion)_$(libksBuildNumber)-headers.zip"
+           expectfileordirectory="$(libksDir)\libks\src\include\libks\ks.h"
            outputfolder=""
            outputfilename="" 
            extractto="$(BaseDir)"
@@ -60,7 +60,7 @@
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(libksDir)\binaries\$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>ks.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ks2.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
 </Project>
