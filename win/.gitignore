@@ -6,6 +6,9 @@ out/*
 libks-*.zip
 libks-*/
 7za*.exe
+7zr.exe
+7za/
+7z*-extra.7z
 openssl-*.zip
 openssl-*/
 Debug/
