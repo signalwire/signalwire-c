@@ -383,7 +383,7 @@ SWCLT_DECLARE(ks_status_t) swclt_wss_connect(
 	swclt_wss_t *new_wss = ks_pool_alloc(pool, sizeof(swclt_wss_t));
 	new_wss->pool = pool;
 
-	ks_log(KS_LOG_INFO, "Web socket initiating connection to: %s on port %u to /%s", address, (unsigned int)port, path);
+	ks_log(KS_LOG_INFO, "Web socket initiating connection");
 
 	new_wss->incoming_frame_cb = incoming_frame_cb;
 	new_wss->incoming_frame_cb_data = incoming_frame_cb_data;
@@ -395,10 +395,10 @@ SWCLT_DECLARE(ks_status_t) swclt_wss_connect(
 	strncpy(new_wss->info.path, path, sizeof(new_wss->info.path) - 1);
 	new_wss->info.port = port;
 
-	ks_log(KS_LOG_DEBUG, "Resolving address: %s", address);
+	ks_log(KS_LOG_DEBUG, "Resolving address");
 
 	if (status = ks_addr_getbyname(address, port, AF_INET, &new_wss->addr)) {
-		ks_log(KS_LOG_WARNING, "Failed to resolve: %s", address);
+		ks_log(KS_LOG_WARNING, "Failed to resolve the address: %d", (int)status);
 		goto done;
 	}
 
@@ -408,7 +408,7 @@ SWCLT_DECLARE(ks_status_t) swclt_wss_connect(
 		goto done;
 
 	for (uint32_t tryCount = 0; tryCount < 2; tryCount++) {
-		ks_log(KS_LOG_INFO, "Performing connect try: %u to: %s:%d/%s", tryCount, new_wss->info.address, new_wss->info.port, new_wss->info.path);
+		ks_log(KS_LOG_INFO, "Performing connect try: %u", tryCount);
 
 		if (status = __connect_socket(new_wss)) {
 			ks_sleep_ms(1000);

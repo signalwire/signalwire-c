@@ -736,7 +736,7 @@ SWCLT_DECLARE(ks_status_t) swclt_sess_create(
 	sess->pool = pool;
 	*sessP = sess;
 
-	ks_log(KS_LOG_INFO, "Session created with identity uri: %s", identity_uri);
+	ks_log(KS_LOG_INFO, "Session created");
 
 	/* Allow the config to be shared, no ownership change */
 	sess->config = config;
@@ -745,7 +745,7 @@ SWCLT_DECLARE(ks_status_t) swclt_sess_create(
 
 	/* Parse the identity, it will contain the connection target address etc. */
 	if (status = swclt_ident_from_str(&sess->ident, sess->pool, identity_uri)) {
-		ks_log(KS_LOG_ERROR, "Invalid identity uri: %s", identity_uri);
+		ks_log(KS_LOG_ERROR, "Invalid identity uri");
 		goto done;
 	}
 
@@ -926,10 +926,10 @@ SWCLT_DECLARE(ks_status_t) swclt_sess_target_set(swclt_sess_t *sess, const char 
 
 	/* Parse the identity, it will contain the connection target address etc. */
 	if (result = swclt_ident_from_str(&sess->ident, sess->pool, target)) {
-		ks_log(KS_LOG_ERROR, "Invalid identity uri: %s", target);
+		ks_log(KS_LOG_ERROR, "Invalid identity uri");
 		goto done;
 	}
-	ks_log(KS_LOG_ERROR, "Updated session target to %s", target);
+	ks_log(KS_LOG_INFO, "Updated session target");
 
 done:
 

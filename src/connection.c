@@ -645,7 +645,7 @@ static ks_status_t connect_wss(swclt_conn_t *ctx, ks_uuid_t previous_sessionid, 
 		ctx->info.wss.port = 2100;
 	}
 
-	ks_log(KS_LOG_INFO, "Connecting to %s:%d/%s", ctx->info.wss.address, ctx->info.wss.port, ctx->info.wss.path);
+	ks_log(KS_LOG_INFO, "Connecting");
 
 	/* Create our websocket transport */
 	if (status = swclt_wss_connect(&ctx->wss,
@@ -713,7 +713,7 @@ SWCLT_DECLARE(ks_status_t) swclt_conn_connect_ex(
 	swclt_conn_t *new_conn = ks_pool_alloc(pool, sizeof(swclt_conn_t));
 	new_conn->pool = pool;
 
-	ks_log(KS_LOG_INFO, "Initiating connection to: %s (parsed port: %u) at /%s", ident->host, (unsigned int)ident->portnum, ident->path ? ident->path : "");
+	ks_log(KS_LOG_INFO, "Initiating connection");
 
 	new_conn->incoming_cmd_cb = incoming_cmd_cb;
 	new_conn->incoming_cmd_cb_data = incoming_cmd_cb_data;

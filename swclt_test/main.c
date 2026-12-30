@@ -28,6 +28,7 @@ DECLARE_TEST(execute);
 DECLARE_TEST(connection);
 DECLARE_TEST(session);
 DECLARE_TEST(nodestore);
+DECLARE_TEST(identity_log);
 DECLARE_TEST(uncert_exp);
 
 test_entry_t g_test_methods[] = {
@@ -38,6 +39,7 @@ test_entry_t g_test_methods[] = {
 	TEST_ENTRY(connection),
 	TEST_ENTRY(session),
 	TEST_ENTRY(nodestore),
+	TEST_ENTRY(identity_log),
 	TEST_ENTRY(uncert_exp),
 };
 
@@ -48,11 +50,60 @@ swclt_config_t *g_uncertified_config;
 swclt_ident_t g_target_ident;
 const char *g_target_ident_str;
 
+/* The log capture, guarded by g_log_lock. */
+static struct {
+	int active;
+	int overflow;
+	int count;
+	test_log_line_t lines[64];
+} g_log_capture;
+
 static void __set_current_test(const test_entry_t *test_entry)
 {
 	ks_spinlock_acquire(&g_log_lock);
 	g_current_test = test_entry;
 	ks_spinlock_release(&g_log_lock);
+}
+
+void test_log_capture_start(void)
+{
+	ks_spinlock_acquire(&g_log_lock);
+	g_log_capture.overflow = 0;
+	g_log_capture.count = 0;
+	g_log_capture.active = 1;
+	ks_spinlock_release(&g_log_lock);
+}
+
+int test_log_capture_stop(const test_log_line_t **lines)
+{
+	int count, overflow;
+
+	ks_spinlock_acquire(&g_log_lock);
+	g_log_capture.active = 0;
+	count = g_log_capture.count;
+	overflow = g_log_capture.overflow;
+	ks_spinlock_release(&g_log_lock);
+
+	REQUIRE(!overflow);
+
+	*lines = g_log_capture.lines;
+	return count;
+}
+
+/* Called with g_log_lock held. */
+static void __capture_log_line(int level, const char *data)
+{
+	test_log_line_t *line;
+
+	if (g_log_capture.count == sizeof(g_log_capture.lines) / sizeof(g_log_capture.lines[0]) ||
+		strlen(data) >= sizeof(line->text)) {
+		g_log_capture.overflow = 1;
+		return;
+	}
+
+	line = &g_log_capture.lines[g_log_capture.count++];
+	line->level = level;
+	strcpy(line->text, data);
 }
 
 static void __test_logger(const char *file, const char *func, int line, int level, const char *fmt, ...)
@@ -66,6 +117,9 @@ static void __test_logger(const char *file, const char *func, int line, int leve
 	ks_vasprintf(&data, fmt, ap);
 
 	ks_spinlock_acquire(&g_log_lock);
+	if (g_log_capture.active)
+		__capture_log_line(level, data);
+
 	if (g_current_test)
 		ks_snprintf(log_line, sizeof(log_line) - 2, "[TEST - %s] %s", g_current_test->name, data);
 	else
