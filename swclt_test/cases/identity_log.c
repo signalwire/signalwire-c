@@ -184,13 +184,15 @@ static int run_unresolved_cases(ks_pool_t *pool)
 /* Neither the name in the uri, nor the address it resolves to, nor the port is logged. */
 static int run_connect_case(ks_pool_t *pool)
 {
-	static const test_log_line_t expected[] = {
+	test_log_line_t expected[] = {
 		{ KS_LOG_LEVEL_INFO, "Initiating connection" },
 		{ KS_LOG_LEVEL_INFO, "Connecting" },
 		{ KS_LOG_LEVEL_INFO, "Web socket initiating connection" },
 		{ KS_LOG_LEVEL_DEBUG, "Resolving address" },
 		{ KS_LOG_LEVEL_INFO, "Performing connect try: 0" },
-		{ KS_LOG_LEVEL_INFO, "Performing connect try: 1" }
+		{ KS_LOG_LEVEL_WARNING },
+		{ KS_LOG_LEVEL_INFO, "Performing connect try: 1" },
+		{ KS_LOG_LEVEL_WARNING }
 	};
 	swclt_ident_t ident = { 0 };
 	swclt_conn_t *conn = NULL;
@@ -198,6 +200,9 @@ static int run_connect_case(ks_pool_t *pool)
 	ks_sockaddr_t addr;
 	socklen_t addr_len = sizeof(addr.v.v4);
 	char uri[256], port[16];
+
+	ks_snprintf(expected[5].text, sizeof(expected[5].text), "Connect try 0 failed: %d", (int)KS_STATUS_FAIL);
+	ks_snprintf(expected[7].text, sizeof(expected[7].text), "Connect try 1 failed: %d", (int)KS_STATUS_FAIL);
 
 	/* The socket is bound and does not listen, so the port refuses connections while it is open. */
 	REQUIRE(ks_addr_set(&addr, "127.0.0.1", 0, AF_INET) == KS_STATUS_SUCCESS);

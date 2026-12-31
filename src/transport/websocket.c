@@ -411,6 +411,7 @@ SWCLT_DECLARE(ks_status_t) swclt_wss_connect(
 		ks_log(KS_LOG_INFO, "Performing connect try: %u", tryCount);
 
 		if (status = __connect_socket(new_wss)) {
+			ks_log(KS_LOG_WARNING, "Connect try %u failed: %d", tryCount, (int)status);
 			ks_sleep_ms(1000);
 			continue;
 		}
