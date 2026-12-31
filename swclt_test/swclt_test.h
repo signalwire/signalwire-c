@@ -55,5 +55,18 @@ typedef struct test_entry_s {
 #define DECLARE_TEST(name) extern void test_##name(ks_pool_t *)
 #define TEST_ENTRY(name) {#name, test_##name}
 
+typedef struct test_log_line_s {
+	int level;
+	char text[512];
+} test_log_line_t;
+
+/*
+ * Between start and stop every log line of every thread is kept. Stop returns the number of lines,
+ * they stay valid until the next start. It fails the test if a line did not fit text or there were
+ * more lines than the capture holds.
+ */
+void test_log_capture_start(void);
+int test_log_capture_stop(const test_log_line_t **lines);
+
 /* Load some utils */
 #include "util/ssl.h"

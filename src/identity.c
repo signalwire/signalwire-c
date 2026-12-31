@@ -31,7 +31,7 @@ SWCLT_DECLARE(ks_status_t) swclt_ident_from_str(swclt_ident_t *ident, ks_pool_t 
 
 	ks_assert(ident && uri);
 
-	ks_log(KS_LOG_DEBUG, "Parsing %s\n", uri);
+	ks_log(KS_LOG_DEBUG, "Parsing identity uri");
 
 	swclt_ident_destroy(ident);
 
